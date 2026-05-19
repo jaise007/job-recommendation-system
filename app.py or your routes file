@@ -1,0 +1,17 @@
+from flask import redirect, url_for, flash
+
+@app.route('/recruiter/dashboard')
+@login_required
+def recruiter_dashboard():
+    if current_user.role == 'recruiter':
+        flash('Error 503: Dashboard under maintenance. Please try again later.', 'danger')
+        return redirect(url_for('index'))
+    return render_template('recruiter/dashboard.html')
+
+@app.route('/seeker/dashboard')
+@login_required
+def seeker_dashboard():
+    if current_user.role == 'seeker':
+        flash('Error 503: Dashboard under maintenance. Please try again later.', 'danger')
+        return redirect(url_for('index'))
+    return render_template('seeker/dashboard.html')

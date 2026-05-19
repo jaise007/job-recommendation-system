@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Post New Job{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Post a New Job</h4>
+                <a href="{{ url_for('recruiter.dashboard') }}" class="btn btn-sm btn-light">Back to Dashboard</a>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('recruiter.post_job') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Job Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required
+                            placeholder="e.g., Senior Full Stack Developer">
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="location" name="location"
+                                placeholder="e.g., Bangalore or Remote" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="experience_required" class="form-label">Experience Required (Years)</label>
+                            <input type="number" step="0.5" class="form-control" id="experience_required"
+                                name="experience_required" required min="0" value="0.0">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="salary_range" class="form-label">
+                            Salary Range <span class="text-muted">(optional)</span>
+                        </label>
+                        <input type="text" class="form-control" id="salary_range" name="salary_range"
+                            placeholder="e.g., ₹8L–12L PA  or  $80k–$100k">
+                        <div class="form-text">Leave blank if you prefer not to disclose.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="required_skills" class="form-label">Required Skills (comma-separated)</label>
+                        <textarea class="form-control" id="required_skills" name="required_skills" rows="2" required
+                            placeholder="e.g., React, Node.js, MongoDB, AWS"></textarea>
+                        <div class="form-text">These skills are used by our ML engine to match the best candidates. Be
+                            specific!</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label">Job Description / Responsibilities</label>
+                        <textarea class="form-control" id="description" name="description" rows="6" required
+                            placeholder="Describe the role, responsibilities, and what you're looking for..."></textarea>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-success btn-lg">Publish Job Posting</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

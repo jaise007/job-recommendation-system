@@ -1,0 +1,429 @@
+{% extends "base.html" %}
+{% block title %}Seeker Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mt-4 g-4">
+
+<!-- ═══════════════════════════════════════════════
+     LEFT SIDEBAR
+     ═══════════════════════════════════════════════ -->
+<div class="col-md-4">
+
+    {% if profile %}
+
+    <!-- ── 1. Profile Card ──────────────────────── -->
+    <div class="card mb-3">
+        <div class="card-body px-4 py-3">
+            <!-- Avatar + name row -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div style="width:52px;height:52px;border-radius:50%;flex-shrink:0;
+                            background:linear-gradient(135deg,rgba(99,102,241,0.4),rgba(168,85,247,0.4));
+                            display:flex;align-items:center;justify-content:center;
+                            border:2px solid rgba(99,102,241,0.5);font-size:1.3rem;font-weight:800;
+                            color:#818cf8;text-transform:uppercase;">
+                    {{ current_user.username[0] }}
+                </div>
+                <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        {{ current_user.username }}
+                    </div>
+                    <div style="color:#94a3b8;font-size:0.8rem;">
+                        <i class="fas fa-map-marker-alt me-1" style="color:#6366f1;"></i>
+                        {{ profile.preferred_location or 'Location not set' }}
+                    </div>
+                </div>
+                <a href="{{ url_for('seeker.update_profile') }}"
+                   class="btn btn-sm ms-auto"
+                   style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);
+                          color:#818cf8;border-radius:8px;white-space:nowrap;">
+                    <i class="fas fa-pen me-1"></i>Edit
+                </a>
+            </div>
+
+            <!-- Profile Completeness -->
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span style="font-size:0.78rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Profile Strength</span>
+                    <span style="font-size:0.82rem;font-weight:700;
+                                 color:{% if completeness >= 80 %}#10b981{% elif completeness >= 50 %}#f59e0b{% else %}#ef4444{% endif %};">
+                        {{ completeness }}%
+                    </span>
+                </div>
+                <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;">
+                    <div style="height:100%;width:{{ completeness }}%;border-radius:3px;
+                                background:{% if completeness >= 80 %}linear-gradient(90deg,#10b981,#34d399)
+                                           {% elif completeness >= 50 %}linear-gradient(90deg,#f59e0b,#fbbf24)
+                                           {% else %}linear-gradient(90deg,#ef4444,#f87171){% endif %};
+                                transition:width 0.8s ease;">
+                    </div>
+                </div>
+                {% if completeness < 100 %}
+                <p class="mt-1 mb-0" style="font-size:0.75rem;color:#64748b;">
+                    {% if not profile.resume_text and not profile.resume_filename %}Add resume to boost profile{% elif not profile.preferred_location %}Add preferred location{% endif %}
+                </p>
+                {% endif %}
+            </div>
+
+            <hr style="border-color:rgba(255,255,255,0.06);margin:0.8rem 0;">
+
+            <!-- Skills -->
+            <p class="mb-1" style="color:#94a3b8;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Skills</p>
+            <div class="mb-3">
+                {% for skill in profile.skills.split(',') %}
+                <span class="badge me-1 mb-1"
+                      style="background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);
+                             color:#818cf8;padding:0.35rem 0.65rem;font-weight:500;">
+                    {{ skill.strip() }}
+                </span>
+                {% endfor %}
+            </div>
+
+            <!-- Experience -->
+            <div class="d-flex gap-3">
+                <div style="flex:1;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);
+                            border-radius:10px;padding:0.6rem 0.8rem;">
+                    <div style="font-size:1.1rem;font-weight:800;color:#f59e0b;">{{ profile.experience_years }}</div>
+                    <div style="font-size:0.73rem;color:#94a3b8;">Years Exp.</div>
+                </div>
+                <div style="flex:1;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);
+                            border-radius:10px;padding:0.6rem 0.8rem;">
+                    <div style="font-size:1.1rem;font-weight:800;color:#818cf8;">{{ stats.total_feedback }}</div>
+                    <div style="font-size:0.73rem;color:#94a3b8;">Feedbacks</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 2. Application Stats Card ────────────── -->
+    <div class="card mb-3">
+        <div class="card-body px-4 py-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <p class="mb-0" style="color:#94a3b8;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">
+                    <i class="fas fa-chart-bar me-1" style="color:#06b6d4;"></i>My Applications
+                </p>
+                <a href="{{ url_for('seeker.my_applications') }}"
+                   style="font-size:0.78rem;color:#6366f1;text-decoration:none;font-weight:600;">
+                    View All →
+                </a>
+            </div>
+            <div class="row g-2">
+                <div class="col-6">
+                    <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);
+                                border-radius:10px;padding:0.7rem;text-align:center;">
+                        <div style="font-size:1.5rem;font-weight:800;color:#818cf8;">{{ stats.total_applied }}</div>
+                        <div style="font-size:0.72rem;color:#94a3b8;">Total Applied</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);
+                                border-radius:10px;padding:0.7rem;text-align:center;">
+                        <div style="font-size:1.5rem;font-weight:800;color:#f59e0b;">{{ stats.pending }}</div>
+                        <div style="font-size:0.72rem;color:#94a3b8;">Pending</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);
+                                border-radius:10px;padding:0.7rem;text-align:center;">
+                        <div style="font-size:1.5rem;font-weight:800;color:#10b981;">{{ stats.accepted }}</div>
+                        <div style="font-size:0.72rem;color:#94a3b8;">Accepted</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);
+                                border-radius:10px;padding:0.7rem;text-align:center;">
+                        <div style="font-size:1.5rem;font-weight:800;color:#ef4444;">{{ stats.rejected }}</div>
+                        <div style="font-size:0.72rem;color:#94a3b8;">Rejected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 3. AI Model Status (compact when trained) ── -->
+    <div class="card mb-3">
+        <div class="card-body px-4 py-3">
+            <p class="mb-2" style="color:#94a3b8;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">
+                <i class="fas fa-brain me-1" style="color:#a855f7;"></i>AI Model
+            </p>
+
+            {% if lr_info.trained %}
+            <!-- TRAINED: compact status + re-train -->
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span style="width:8px;height:8px;border-radius:50%;background:#10b981;
+                             box-shadow:0 0 8px #10b981;display:inline-block;flex-shrink:0;"></span>
+                <span style="font-weight:600;color:#10b981;font-size:0.88rem;">Active &amp; Learning</span>
+            </div>
+            <div class="d-flex gap-3 mb-3" style="font-size:0.8rem;color:#94a3b8;">
+                <span><i class="fas fa-database me-1" style="color:#6366f1;"></i>{{ lr_info.vocab_size }} tokens</span>
+                <span><i class="fas fa-cog me-1" style="color:#a855f7;"></i>{{ lr_info.solver }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-3"
+                 style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);
+                        border-radius:10px;padding:0.6rem 0.85rem;font-size:0.8rem;">
+                <i class="fas fa-thumbs-up" style="color:#10b981;"></i>
+                <span style="color:#94a3b8;">{{ stats.liked }} liked</span>
+                <span style="color:#475569;margin:0 4px;">•</span>
+                <i class="fas fa-thumbs-down" style="color:#ef4444;"></i>
+                <span style="color:#94a3b8;">{{ stats.disliked }} disliked</span>
+                <span style="color:#475569;margin:0 4px;">•</span>
+                <span style="color:#6366f1;font-weight:600;">{{ stats.total_feedback }} total</span>
+            </div>
+            <form method="POST" action="{{ url_for('seeker.train_model') }}">
+                <button type="submit" class="btn btn-sm w-100 fw-bold" id="retrain-btn"
+                        style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);
+                               color:#f59e0b;border-radius:10px;">
+                    <i class="fas fa-sync-alt me-1"></i>Re-Train Model
+                </button>
+            </form>
+
+            {% else %}
+            <!-- NOT TRAINED: guidance + auto-train info -->
+            <span class="badge mb-2 px-3 py-2"
+                  style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;">
+                <i class="fas fa-hourglass-half me-1"></i>Collecting Data…
+            </span>
+            <p class="small mb-2" style="color:#94a3b8;font-size:0.82rem;">
+                Rate jobs with <strong style="color:#f1f5f9;">👍 / 👎</strong> below —
+                the AI trains <strong style="color:#10b981;">automatically</strong> after 2+ interactions.
+            </p>
+            <!-- Mini progress bar -->
+            <div class="mb-2">
+                <div class="d-flex justify-content-between mb-1" style="font-size:0.75rem;color:#94a3b8;">
+                    <span>Feedback collected</span>
+                    <span>{{ stats.total_feedback }} / 2 needed</span>
+                </div>
+                <div style="height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;">
+                    <div style="height:100%;width:{{ [stats.total_feedback * 50, 100]|min }}%;border-radius:3px;
+                                background:linear-gradient(90deg,#6366f1,#a855f7);transition:width 0.6s ease;">
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ── 4. Quick Actions Card ────────────────── -->
+    <div class="card mb-3">
+        <div class="card-body px-3 py-2">
+            <p class="mb-2 px-1" style="color:#94a3b8;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">
+                <i class="fas fa-bolt me-1" style="color:#f59e0b;"></i>Quick Actions
+            </p>
+            <a href="{{ url_for('seeker.update_profile') }}"
+               class="d-flex align-items-center gap-2 py-2 px-2 mb-1"
+               style="border-radius:10px;text-decoration:none;color:var(--text-primary);
+                      transition:background 0.2s;"
+               onmouseover="this.style.background='rgba(99,102,241,0.1)'"
+               onmouseout="this.style.background='transparent'">
+                <i class="fas fa-user-edit" style="color:#6366f1;width:18px;text-align:center;"></i>
+                <span style="font-size:0.88rem;font-weight:500;">Update Profile</span>
+                <i class="fas fa-chevron-right ms-auto" style="color:#475569;font-size:0.7rem;"></i>
+            </a>
+            <a href="{{ url_for('seeker.my_applications') }}"
+               class="d-flex align-items-center gap-2 py-2 px-2 mb-1"
+               style="border-radius:10px;text-decoration:none;color:var(--text-primary);
+                      transition:background 0.2s;"
+               onmouseover="this.style.background='rgba(6,182,212,0.1)'"
+               onmouseout="this.style.background='transparent'">
+                <i class="fas fa-file-alt" style="color:#06b6d4;width:18px;text-align:center;"></i>
+                <span style="font-size:0.88rem;font-weight:500;">My Applications</span>
+                <i class="fas fa-chevron-right ms-auto" style="color:#475569;font-size:0.7rem;"></i>
+            </a>
+            <a href="{{ url_for('seeker.dashboard', view='lr') }}"
+               class="d-flex align-items-center gap-2 py-2 px-2"
+               style="border-radius:10px;text-decoration:none;color:var(--text-primary);
+                      transition:background 0.2s;"
+               onmouseover="this.style.background='rgba(168,85,247,0.1)'"
+               onmouseout="this.style.background='transparent'">
+                <i class="fas fa-robot" style="color:#a855f7;width:18px;text-align:center;"></i>
+                <span style="font-size:0.88rem;font-weight:500;">AI Ranked Jobs</span>
+                <i class="fas fa-chevron-right ms-auto" style="color:#475569;font-size:0.7rem;"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- ── 5. Career Tips Card ──────────────────── -->
+    <div class="card">
+        <div class="card-body px-4 py-3">
+            <p class="mb-3" style="color:#94a3b8;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">
+                <i class="fas fa-lightbulb me-1" style="color:#f59e0b;"></i>Career Tips
+            </p>
+            <div class="d-flex gap-2 mb-2 align-items-start">
+                <span style="width:24px;height:24px;border-radius:50%;background:rgba(99,102,241,0.15);
+                             display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;color:#818cf8;">1</span>
+                <p class="mb-0" style="font-size:0.8rem;color:#94a3b8;">Rate more jobs to improve AI accuracy and get better matches.</p>
+            </div>
+            <div class="d-flex gap-2 mb-2 align-items-start">
+                <span style="width:24px;height:24px;border-radius:50%;background:rgba(6,182,212,0.15);
+                             display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;color:#06b6d4;">2</span>
+                <p class="mb-0" style="font-size:0.8rem;color:#94a3b8;">Add a detailed resume text in your profile for better skill matching.</p>
+            </div>
+            <div class="d-flex gap-2 align-items-start">
+                <span style="width:24px;height:24px;border-radius:50%;background:rgba(168,85,247,0.15);
+                             display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;color:#a855f7;">3</span>
+                <p class="mb-0" style="font-size:0.8rem;color:#94a3b8;">Apply early — recruiters review first applications faster.</p>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- No profile yet -->
+    <div class="card text-center py-5">
+        <i class="fas fa-user-edit fa-3x mb-3" style="color:#6366f1;"></i>
+        <h5 style="font-weight:700;">Set Up Your Profile</h5>
+        <p style="color:#94a3b8;font-size:0.88rem;padding:0 1.5rem;">
+            Add your skills and experience to unlock AI-powered job recommendations.
+        </p>
+        <a href="{{ url_for('seeker.update_profile') }}" class="btn btn-primary mx-auto px-4">
+            <i class="fas fa-rocket me-2"></i>Get Started
+        </a>
+    </div>
+    {% endif %}
+
+</div><!-- /left col -->
+
+
+<!-- ═══════════════════════════════════════════════
+     RIGHT COLUMN — Recommendations
+     ═══════════════════════════════════════════════ -->
+<div class="col-md-8">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h3 class="section-title mb-0">
+            <i class="fas fa-star me-2" style="color:#f59e0b;font-size:1.1rem;"></i>Recommended Jobs
+        </h3>
+        {% if recommendations %}
+        <span style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);
+                     border-radius:20px;padding:0.25rem 0.8rem;font-size:0.8rem;color:#818cf8;">
+            {{ recommendations|length }} matches
+        </span>
+        {% endif %}
+    </div>
+
+    {% if profile and recommendations %}
+    <!-- Ranking Toggle -->
+    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+        <span style="color:#94a3b8;font-size:0.82rem;font-weight:600;">Ranking:</span>
+        <a href="{{ url_for('seeker.dashboard', view='lr') }}"
+           class="btn btn-sm {{ 'btn-success' if active_view == 'lr' else 'btn-outline-success' }}"
+           id="lr-view-btn">
+            <i class="fas fa-robot me-1"></i>AI (LR)
+            {% if active_view == 'lr' %}<i class="fas fa-check ms-1"></i>{% endif %}
+        </a>
+        <a href="{{ url_for('seeker.dashboard', view='cosine') }}"
+           class="btn btn-sm"
+           style="{{ 'background:rgba(6,182,212,0.8);color:#fff;border:1px solid #06b6d4;' if active_view == 'cosine' else 'border:1px solid rgba(6,182,212,0.4);color:#06b6d4;background:transparent;' }}"
+           id="cosine-view-btn">
+            <i class="fas fa-search me-1"></i>TF-IDF
+            {% if active_view == 'cosine' %}<i class="fas fa-check ms-1"></i>{% endif %}
+        </a>
+        {% if lr_info.trained %}
+        <span style="font-size:0.75rem;color:#10b981;"><i class="fas fa-circle me-1" style="font-size:0.5rem;"></i>AI active</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not profile %}
+    <div class="card text-center py-5">
+        <i class="fas fa-search fa-3x mb-3" style="color:#475569;"></i>
+        <h5 style="font-weight:700;">Complete your profile first</h5>
+        <p style="color:#94a3b8;">Add your skills to see AI-powered job recommendations.</p>
+    </div>
+
+    {% elif recommendations %}
+    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        {% for job, score in recommendations %}
+        <div class="list-group-item p-4">
+            <!-- Title + Score -->
+            <div class="d-flex w-100 justify-content-between align-items-start mb-2">
+                <h5 class="mb-0 fw-bold" style="color:#818cf8;">{{ job.title }}</h5>
+                <span class="badge fs-6 px-3 py-2 ms-2 flex-shrink-0"
+                      style="background:{% if score > 75 %}rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.4);color:#10b981;
+                             {% elif score > 40 %}rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.4);color:#f59e0b;
+                             {% else %}rgba(100,116,139,0.18);border:1px solid rgba(100,116,139,0.3);color:#64748b;{% endif %}
+                             border-radius:10px;">
+                    {{ "%0.0f"|format(score) }}%
+                    {% if method == 'lr' %}<span style="font-size:0.65rem;opacity:0.8;margin-left:2px;">Prob</span>
+                    {% else %}<span style="font-size:0.65rem;opacity:0.8;margin-left:2px;">Match</span>{% endif %}
+                </span>
+            </div>
+
+            <!-- Meta -->
+            <p class="mb-2" style="font-size:0.82rem;color:#64748b;">
+                <i class="fas fa-map-marker-alt me-1" style="color:#6366f1;"></i>{{ job.location or 'Remote' }}
+                {% if job.salary_range %}
+                &nbsp;<span style="color:#475569;">•</span>&nbsp;
+                <i class="fas fa-rupee-sign me-1" style="color:#10b981;"></i>
+                <span style="color:#10b981;font-weight:600;">{{ job.salary_range }}</span>
+                {% endif %}
+                &nbsp;<span style="color:#475569;">•</span>&nbsp;
+                <i class="fas fa-briefcase me-1" style="color:#f59e0b;"></i>{{ job.experience_required }} yrs
+            </p>
+            <p class="mb-3" style="font-size:0.82rem;color:#64748b;line-height:1.5;">
+                {{ job.description[:150] }}{% if job.description|length > 150 %}…{% endif %}
+            </p>
+
+            <!-- Skills -->
+            <div class="mb-3">
+                {% for skill in job.required_skills.split(',') %}
+                <span class="badge me-1 mb-1"
+                      style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+                             color:#64748b;padding:0.3rem 0.6rem;font-size:0.75rem;">
+                    {{ skill.strip() }}
+                </span>
+                {% endfor %}
+            </div>
+
+            <!-- Action Row -->
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+                {% set current_label = interacted_labels.get(job.id, -1) %}
+
+                <form method="POST" action="{{ url_for('seeker.interact') }}" class="d-inline">
+                    <input type="hidden" name="job_id" value="{{ job.id }}">
+                    <input type="hidden" name="label" value="1">
+                    <button type="submit"
+                            class="btn btn-sm {{ 'btn-success' if current_label == 1 else 'btn-outline-success' }}">
+                        <i class="fas fa-thumbs-up me-1"></i>Relevant
+                        {% if current_label == 1 %}<i class="fas fa-check ms-1"></i>{% endif %}
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ url_for('seeker.interact') }}" class="d-inline">
+                    <input type="hidden" name="job_id" value="{{ job.id }}">
+                    <input type="hidden" name="label" value="0">
+                    <button type="submit"
+                            class="btn btn-sm {{ 'btn-danger' if current_label == 0 else 'btn-outline-danger' }}">
+                        <i class="fas fa-thumbs-down me-1"></i>Not Relevant
+                        {% if current_label == 0 %}<i class="fas fa-times ms-1"></i>{% endif %}
+                    </button>
+                </form>
+
+                <div class="ms-auto">
+                    {% if job.id in applied_job_ids %}
+                    <span class="badge px-3 py-2"
+                          style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);
+                                 color:#10b981;border-radius:10px;">
+                        <i class="fas fa-check me-1"></i>Applied
+                    </span>
+                    {% else %}
+                    <a href="{{ url_for('seeker.apply', job_id=job.id) }}"
+                       class="btn btn-sm btn-primary">
+                        <i class="fas fa-paper-plane me-1"></i>Apply Now
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="card text-center py-5">
+        <i class="fas fa-search fa-3x mb-3" style="color:#475569;"></i>
+        <h5 style="font-weight:700;">No recommendations yet</h5>
+        <p style="color:#94a3b8;">No jobs match your profile right now. Check back later!</p>
+    </div>
+    {% endif %}
+
+</div><!-- /right col -->
+</div><!-- /row -->
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Apply – {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Apply for: {{ job.title }}</h5>
+            </div>
+            <div class="card-body">
+
+                <!-- Job summary -->
+                <div class="alert alert-light border mb-4">
+                    <p class="mb-1">
+                        <i class="fas fa-map-marker-alt me-1 text-muted"></i>
+                        <strong>Location:</strong> {{ job.location or 'Remote' }}
+                        &nbsp;•&nbsp;
+                        <i class="fas fa-briefcase me-1 text-muted"></i>
+                        <strong>Experience:</strong> {{ job.experience_required }} yrs
+                    </p>
+                    <p class="mb-0 text-muted small">{{ job.description[:200] }}{% if job.description|length > 200 %}…{%
+                        endif %}</p>
+                </div>
+
+                <!-- Resume / Skills Status -->
+                <div class="mb-4">
+                    <p class="fw-bold mb-2"><i class="fas fa-id-card me-1"></i>What's being sent to the recruiter:</p>
+
+                    <!-- Skills always sent -->
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-success"><i class="fas fa-check me-1"></i>Skills</span>
+                        <small class="text-muted">{{ profile.skills[:80] }}{% if profile.skills|length > 80 %}…{% endif
+                            %}</small>
+                    </div>
+
+                    <!-- Resume file (optional) -->
+                    {% if profile.resume_filename %}
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-success"><i class="fas fa-file-pdf me-1"></i>Resume Attached</span>
+                        <small class="text-muted">{{ profile.resume_filename }}</small>
+                    </div>
+                    {% else %}
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-warning text-dark"><i class="fas fa-exclamation me-1"></i>No Resume</span>
+                        <small class="text-muted">
+                            Applying with your profile skills.
+                            <a href="{{ url_for('seeker.update_profile') }}">Upload a resume</a> to strengthen your
+                            application.
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Application Form -->
+                <form method="POST" action="{{ url_for('seeker.apply', job_id=job.id) }}">
+                    <div class="mb-4">
+                        <label for="cover_letter" class="form-label fw-bold">
+                            Cover Letter <span class="text-muted fw-normal small">(optional)</span>
+                        </label>
+                        <textarea id="cover_letter" name="cover_letter" class="form-control" rows="6"
+                            placeholder="Tell the recruiter why you're a great fit… (leave blank to submit without one)"></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i> Submit Application
+                        </button>
+                        <a href="{{ url_for('seeker.dashboard') }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

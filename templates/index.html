@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ───────────────────────────────────── -->
+<div class="hero-section mt-4">
+    <div class="hero-content">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="mb-3">
+                    <span class="badge px-3 py-2 mb-3"
+                          style="background:rgba(99,102,241,0.2);border:1px solid rgba(99,102,241,0.4);font-size:0.8rem;letter-spacing:1px;text-transform:uppercase;">
+                        <i class="fas fa-sparkles me-1" style="color:#a855f7;"></i>
+                        AI-Powered Matching
+                    </span>
+                </div>
+                <h1 class="hero-title">Find Your Perfect Job<br>with AI Intelligence</h1>
+                <p class="hero-subtitle">
+                    Our advanced Machine Learning engine matches your unique skills and experience
+                    with the most relevant job opportunities — automatically and instantly.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('auth.register', role='seeker') }}"
+                       class="btn btn-primary btn-lg px-4"
+                       id="hero-seeker-btn">
+                        <i class="fas fa-user-tie me-2"></i>I'm a Job Seeker
+                    </a>
+                    <a href="{{ url_for('auth.register', role='recruiter') }}"
+                       class="btn btn-lg px-4"
+                       style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;"
+                       id="hero-recruiter-btn">
+                        <i class="fas fa-building me-2"></i>I'm a Recruiter
+                    </a>
+                </div>
+                <!-- Stats row -->
+                <div class="d-flex gap-4 mt-4 flex-wrap">
+                    <div>
+                        <div style="font-size:1.5rem;font-weight:800;color:#6366f1;">ML</div>
+                        <div style="font-size:0.78rem;color:#94a3b8;">Powered Engine</div>
+                    </div>
+                    <div style="width:1px;background:rgba(255,255,255,0.1);"></div>
+                    <div>
+                        <div style="font-size:1.5rem;font-weight:800;color:#06b6d4;">TF-IDF</div>
+                        <div style="font-size:0.78rem;color:#94a3b8;">Vectorization</div>
+                    </div>
+                    <div style="width:1px;background:rgba(255,255,255,0.1);"></div>
+                    <div>
+                        <div style="font-size:1.5rem;font-weight:800;color:#a855f7;">LR</div>
+                        <div style="font-size:0.78rem;color:#94a3b8;">Personalisation</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-flex justify-content-center align-items-center">
+                <div class="animate-float" style="text-align:center;">
+                    <div class="animate-pulse-glow" style="width:180px;height:180px;border-radius:50%;
+                         background:linear-gradient(135deg,rgba(99,102,241,0.3),rgba(6,182,212,0.3));
+                         display:flex;align-items:center;justify-content:center;margin:auto;
+                         border:2px solid rgba(99,102,241,0.4);">
+                        <i class="fas fa-brain" style="font-size:5rem;color:#818cf8;"></i>
+                    </div>
+                    <p class="mt-3" style="color:#94a3b8;font-size:0.85rem;">Intelligent Matching Engine</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── How It Works ────────────────────────────── -->
+<div class="row g-4 mt-2">
+    <div class="col-12 text-center mb-2">
+        <h2 style="font-weight:800;font-size:1.8rem;">
+            How It <span class="text-gradient">Works</span>
+        </h2>
+        <p style="color:#94a3b8;">Three simple steps to your dream job</p>
+    </div>
+
+    <div class="col-md-4">
+        <div class="feature-card h-100">
+            <div class="feature-icon icon-blue mx-auto">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h4>1. Create Profile</h4>
+            <p>Sign up and enter your skills, years of experience, and preferred work location.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card h-100">
+            <div class="feature-icon icon-cyan mx-auto">
+                <i class="fas fa-cogs"></i>
+            </div>
+            <h4>2. AI Analysis</h4>
+            <p>Our NLP model vectorises job descriptions using TF-IDF and learns your preferences with Logistic Regression.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card h-100">
+            <div class="feature-icon icon-purple mx-auto">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <h4>3. Get Matched</h4>
+            <p>View ranked job recommendations with personalised match percentages tailored to you.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ── CTA strip ───────────────────────────────── -->
+<div class="text-center mt-5 py-4"
+     style="border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(168,85,247,0.12));
+            border:1px solid rgba(99,102,241,0.25);">
+    <h3 style="font-weight:700;">Ready to find your match?</h3>
+    <p style="color:#94a3b8;margin-bottom:1.5rem;">Join thousands of job seekers using AI to accelerate their careers.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5">
+        <i class="fas fa-rocket me-2"></i>Get Started Free
+    </a>
+</div>
+
+{% endblock %}

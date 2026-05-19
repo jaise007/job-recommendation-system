@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Job Matcher – {% block title %}{% endblock %}</title>
+    <meta name="description" content="AI-powered job recommendation platform using TF-IDF and Logistic Regression to match your skills with top opportunities.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- Animated particle canvas -->
+<canvas id="particles-canvas"></canvas>
+
+<div class="page-wrapper">
+
+    <!-- ── Navbar ──────────────────────────────── -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-robot me-2"></i>AI Job Matcher
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    style="border-color:rgba(99,102,241,0.4);">
+                <i class="fas fa-bars" style="color:#94a3b8;"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'seeker' %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('seeker.dashboard') }}"><i class="fas fa-th-large me-1"></i>Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('seeker.my_applications') }}"><i class="fas fa-file-alt me-1"></i>My Applications</a></li>
+                        {% elif current_user.role == 'recruiter' %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('recruiter.dashboard') }}"><i class="fas fa-th-large me-1"></i>Dashboard</a></li>
+                        {% endif %}
+                        <li class="nav-item ms-2">
+                            <a class="nav-link" href="{{ url_for('auth.logout') }}"
+                               style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:0.4rem 1rem;color:#ef4444!important;">
+                                <i class="fas fa-sign-out-alt me-1"></i>{{ current_user.username }}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+                        <li class="nav-item ms-2">
+                            <a class="nav-link btn btn-primary px-3 py-2" href="{{ url_for('auth.register') }}"
+                               style="-webkit-text-fill-color:#fff;color:#fff!important;">
+                                Get Started
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ── Flash Messages ──────────────────────── -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-info-circle me-2"></i>{{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ── Page Content ────────────────────────── -->
+    <div class="container mt-2 pb-5">
+        {% block content %}{% endblock %}
+    </div>
+
+</div><!-- /page-wrapper -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Auto-dismiss flash alerts only (not static alert boxes)
+setTimeout(() => {
+    document.querySelectorAll('.alert.alert-dismissible').forEach(el => {
+        try { new bootstrap.Alert(el).close(); } catch(e) {}
+    });
+}, 5000);
+
+// ── Particle Canvas ──────────────────────────────
+(function() {
+    const canvas = document.getElementById('particles-canvas');
+    const ctx    = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const COLORS = ['rgba(99,102,241,', 'rgba(6,182,212,', 'rgba(168,85,247,'];
+
+    class Particle {
+        constructor() { this.reset(); }
+        reset() {
+            this.x  = Math.random() * W;
+            this.y  = Math.random() * H;
+            this.r  = Math.random() * 1.8 + 0.4;
+            this.vx = (Math.random() - 0.5) * 0.35;
+            this.vy = (Math.random() - 0.5) * 0.35;
+            this.c  = COLORS[Math.floor(Math.random() * COLORS.length)];
+            this.a  = Math.random() * 0.6 + 0.2;
+        }
+        update() {
+            this.x += this.vx; this.y += this.vy;
+            if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+            ctx.fillStyle = this.c + this.a + ')';
+            ctx.fill();
+        }
+    }
+
+    for (let i = 0; i < 90; i++) particles.push(new Particle());
+
+    function connect() {
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const d  = Math.sqrt(dx*dx + dy*dy);
+                if (d < 130) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(99,102,241,' + (0.12 * (1 - d/130)) + ')';
+                    ctx.lineWidth = 0.6;
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    function loop() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => { p.update(); p.draw(); });
+        connect();
+        requestAnimationFrame(loop);
+    }
+    loop();
+})();
+</script>
+</body>
+</html>
